@@ -133,6 +133,21 @@ The comparator, sift functions, persistence and all heap behaviour were left unt
 
 The heap, comparator and persistence code were not modified.
 
+### Prompt 10 — Turn the visualizer into a calm staff workspace
+
+> “make the ui and interface smooth and make it like some medical staff will go through this webapp and make it friendly interface and looks good and work efficiently and remove the unnecessary text and information out of it”
+
+**AI response:**
+
+- **One job per screen:** the page now opens on a **Waiting list** tab (`app.html`) with a sticky *Next patient* card, a four-part summary bar, and a searchable list. The tree, array, priority mix, stats and invariant check moved behind a second **Heap view** tab, so the working screen is no longer crowded with academic material.
+- **Shorter copy:** removed the ruled-ledger metaphor, figure captions, stamps, the cost table and long explanatory notes from the primary workflow. Labels now say what staff need — “Waiting”, “Critical L1–L2”, “Average wait”, “Next”.
+- **Familiar interactions:** *New patient* opens a quick intake dialog with inline validation and autofocus; clicking a row or tree node opens a right-hand record drawer with a scrim and Escape-to-close; the toast keeps a one-click **Undo**.
+- **Faster scanning:** treatment/arrival order toggle, L1–L5 filter chips, ID/name search, a highlighted next patient, and waiting times that turn amber then red.
+- **New skin:** deep-green top bar, soft green page, white cards, one clinical red primary action, tabular numerals for times and ranks, and short transitions on tabs, the drawer, dialogs and toasts. Responsive layouts collapse the two-column board and heap grid cleanly.
+- **Keyboard and accessibility:** `N` opens intake, `T` treats, `/` jumps to search, `V` opens Heap view and verifies, `U` undoes, `?` opens the shortcut sheet; rows are focusable and open with Enter/Space. A Lighthouse contrast failure on the footer was fixed by darkening the faint ink.
+
+The comparator, sift functions, persistence and all heap behaviour were left untouched.
+
 ---
 
 ## 3. What the AI did vs. what the team did
@@ -172,6 +187,8 @@ These issues were found while compiling and running the scripted tests. They are
 | 12 | Lighthouse flagged the SVG nodes and array cells for accessible names that did not include their visible text. | Lighthouse accessibility audit. | Rebuilt the labels so they include the level and ID shown on screen; accessibility returned to **1.00**. |
 | 13 | The landing page and the visualizer were one document, so the root URL had no real home. | Feature request. | Split the site into `index.html` (landing) and `app.html` (visualizer), cross-linked from the rail, footer and calls to action. |
 | 14 | Brand links used `aria-label` text that did not contain the visible words, which triggers `label-content-name-mismatch`. | Lighthouse accessibility audit. | Removed the duplicate labels so the visible text names the link; both pages returned to **1.00**. |
+| 15 | The waiting-list screen carried too much text — cost tables, code notes, stamps and figure captions — so a staff member had to read the page instead of scanning it. | UX review against the “medical staff” request. | Moved the heap tree, array, trace and stats into a separate **Heap view** tab; kept only the next-patient card, summary bar, filters and list on the working screen. |
+| 16 | The footer’s faint 10.5 px text measured 4.45:1 against the page background, just under WCAG AA. | Lighthouse accessibility audit. | Darkened the footer ink (`--muted`), then re-ran the audit: accessibility and best practices back to **1.00**. |
 
 ### Verification after the fixes
 

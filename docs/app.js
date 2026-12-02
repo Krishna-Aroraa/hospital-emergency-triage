@@ -466,7 +466,7 @@ function renderQueue() {
     empty.querySelector('h3').textContent = filtered ? 'No patients match' : 'The waiting list is empty';
     empty.querySelector('p').textContent = filtered
       ? 'Try another triage filter or clear the search.'
-      : 'Add a patient from the intake form, or load the demo list.';
+      : 'Use New patient to register someone, or load the demo list.';
   }
 
   const now = Date.now();
@@ -476,12 +476,15 @@ function renderQueue() {
     const isNext = p.id === nextId;
     const isSelected = p.id === selectedId;
     return `
-      <tr data-id="${p.id}" class="${isNext ? 'is-next' : ''} ${isSelected ? 'is-selected' : ''}">
+      <tr data-id="${p.id}" tabindex="0" class="${isNext ? 'is-next' : ''} ${isSelected ? 'is-selected' : ''}">
         <td class="c-rank"><span class="rank">${rank}</span></td>
-        <td class="c-id"><span class="pid">#${p.id}</span></td>
         <td>
           <div class="patient-cell">
-            <strong><span class="level-tag l${p.triage}">L${p.triage}</span>${esc(p.name)}</strong>
+            <div class="patient-line">
+              <span class="level-tag l${p.triage}">L${p.triage}</span>
+              <strong>${esc(p.name)}</strong>
+              <span class="pid">#${p.id}</span>
+            </div>
             <small>${p.age} yrs &middot; ${esc(p.symptoms)}</small>
           </div>
         </td>
@@ -506,15 +509,13 @@ function renderQueue() {
 
   let status;
   if (term || levelFilter !== 'all') {
-    status = `${shown.length} of ${total} shown · ${isPriority ? 'treatment' : 'arrival'} order`;
+    status = `${shown.length} of ${total} ${total === 1 ? 'patient' : 'patients'} shown`;
   } else {
-    status = `${total} ${total === 1 ? 'patient' : 'patients'} waiting · ${isPriority ? 'treatment' : 'arrival'} order`;
+    status = `${total} ${total === 1 ? 'patient' : 'patients'} waiting`;
   }
   document.getElementById('status-line').textContent = status;
   document.getElementById('footer-count').textContent = `${total} / ${MAX_PATIENTS}`;
-  document.getElementById('view-note').textContent = isPriority
-    ? 'Priority order, live'
-    : 'Arrival order · next patient marked';
+  document.getElementById('view-note').textContent = isPriority ? 'Treatment order' : 'Arrival order';
 
   /* counts on the filter chips */
   const counts = { all: total, critical: 0, urgent: 0, minor: 0 };
@@ -553,10 +554,10 @@ function renderTree() {
     svg.setAttribute('height', H);
     svg.innerHTML = `
       <text x="${cw / 2}" y="${H / 2 - 8}" text-anchor="middle"
-            fill="#3a332a" font-size="16" font-family="'Instrument Serif', Georgia, serif"
+            fill="#10241b" font-size="17" font-family="'Instrument Serif', Georgia, serif"
             font-style="italic">The heap is empty</text>
       <text x="${cw / 2}" y="${H / 2 + 16}" text-anchor="middle"
-            fill="#6f6453" font-size="10" font-family="'IBM Plex Mono', monospace"
+            fill="#879a8f" font-size="10" font-family="'IBM Plex Mono', monospace"
             letter-spacing="1.2">REGISTER A PATIENT TO GROW THE TREE</text>`;
     return;
   }
@@ -640,15 +641,21 @@ function renderArray() {
 function renderInspector() {
   const empty = document.getElementById('inspector-empty');
   const body = document.getElementById('inspector-body');
-  const hint = document.getElementById('inspector-hint');
+  const drawer = document.getElementById('inspector');
+  const scrim = document.getElementById('drawer-scrim');
 
   const p = selectedId == null ? null : state.heap.find(x => x.id === selectedId) || null;
   if (selectedId != null && !p) selectedId = null;
 
+  const open = Boolean(p);
+  drawer.classList.toggle('is-open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+  scrim.classList.toggle('is-open', open);
+  document.body.classList.toggle('has-drawer', open);
+
   if (!p) {
     empty.hidden = false;
     body.hidden = true;
-    hint.textContent = 'click a node';
     return;
   }
 
@@ -665,7 +672,6 @@ function renderInspector() {
   if (left < n) children.push(`L [${left}]`);
   if (right < n) children.push(`R [${right}]`);
 
-  hint.textContent = `array [${idx}]`;
   document.getElementById('insp-id').textContent = `#${p.id}`;
   document.getElementById('insp-name').textContent = p.name;
   document.getElementById('insp-symptoms').textContent = p.symptoms;
@@ -686,7 +692,7 @@ function renderStats() {
   document.getElementById('stat-avg').textContent = formatDuration(s.avg);
   document.getElementById('stat-height').textContent = s.height;
   document.getElementById('heap-note').textContent =
-    s.count === 0 ? 'root = next patient' : `root = next patient · height ${s.height}`;
+    s.count === 0 ? 'Empty' : `Height ${s.height}`;
 
   document.getElementById('ticker-waiting').textContent = s.count;
   document.getElementById('ticker-critical').textContent = s.critical;
@@ -743,7 +749,7 @@ function renderNextUp() {
   body.hidden = false;
 
   const level = document.getElementById('nextup-level');
-  level.className = `nextup-level l${p.triage}`;
+  level.className = `next-level l${p.triage}`;
   level.textContent = p.triage;
   level.title = `Level ${p.triage} · ${LEVEL_NAMES[p.triage]}`;
 
@@ -817,8 +823,7 @@ function renderUndo() {
 
 function tickClock() {
   const now = new Date();
-  document.getElementById('clock').textContent = formatClock(now);
-  document.getElementById('masthead-clock').textContent =
+  document.getElementById('clock').textContent =
     `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
   document.getElementById('clock-date').textContent = now.toLocaleDateString(undefined, {
     weekday: 'short', day: '2-digit', month: 'short'
@@ -863,9 +868,6 @@ function selectPatient(id) {
   if (Number.isNaN(next)) return;
   selectedId = selectedId === next ? null : next;
   render();
-  if (selectedId != null && window.matchMedia('(max-width: 820px)').matches) {
-    document.getElementById('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }
 
 function flashIndex(i) {
@@ -909,10 +911,28 @@ function autoReplay() {
 
 /* --------------------------------------------------------------- actions */
 
+function clearFormError() {
+  const el = document.getElementById('form-error');
+  if (!el) return;
+  el.textContent = '';
+  el.hidden = true;
+}
+
+function showFormError(message) {
+  const el = document.getElementById('form-error');
+  if (el) {
+    el.textContent = message;
+    el.hidden = false;
+  }
+  toast(message, true);
+}
+
 function addPatient(event) {
   event.preventDefault();
+  clearFormError();
+
   if (state.heap.length >= MAX_PATIENTS) {
-    toast('Queue is full (100 patients). Treat or cancel someone first.', true);
+    showFormError('The waiting list is full (100 patients). Treat or cancel someone first.');
     return;
   }
 
@@ -922,19 +942,19 @@ function addPatient(event) {
   const symptoms = document.getElementById('symptoms').value.trim();
 
   if (name.length < 2 || name.length > 50) {
-    toast('Name must be 2-50 characters.', true);
+    showFormError('Enter a name of 2–50 characters.');
     return;
   }
   if (!Number.isInteger(age) || age < 0 || age > 120) {
-    toast('Age must be a whole number from 0 to 120.', true);
+    showFormError('Enter an age from 0 to 120.');
     return;
   }
   if (!(triage >= 1 && triage <= 5)) {
-    toast('Choose a triage level from 1 to 5.', true);
+    showFormError('Choose a triage level from 1 to 5.');
     return;
   }
   if (symptoms.length < 3 || symptoms.length > 100) {
-    toast('Symptoms must be 3-100 characters.', true);
+    showFormError('Describe the symptoms in 3–100 characters.');
     return;
   }
 
@@ -943,9 +963,9 @@ function addPatient(event) {
   const id = registerPatient({ name, age, triage, symptoms });
   document.getElementById('register-form').reset();
   document.getElementById('triage').value = '3';
-  document.getElementById('name').focus();
+  document.getElementById('intake-dialog').close();
 
-  selectedId = id;
+  selectedId = null;
   logOperation('insert', `#${id} ${name} · L${triage}`, id);
   render();
 
@@ -973,7 +993,7 @@ function handleTreat() {
 
   const { patient, wait } = result;
   logOperation('extract', `#${patient.id} ${patient.name} · L${patient.triage} · waited ${formatDuration(wait)}`, patient.id);
-  selectedId = state.heap[0]?.id ?? null;
+  selectedId = null;
   render();
 
   if (state.heap.length > 0) flashIndex(0);
@@ -1119,18 +1139,76 @@ function verifyHeap() {
   const ok = validateHeap();
   const n = state.heap.length;
   if (n === 0) {
-    result.textContent = 'The heap is empty — nothing to verify.';
+    result.textContent = 'The queue is empty.';
     result.className = 'verify-result';
+    toast('The queue is empty.');
     return;
   }
   if (ok) {
-    result.textContent = `PASS — heap property holds for all ${n} node(s), height ${heapHeight()}.`;
+    result.textContent = `Heap property holds for all ${n} ${n === 1 ? 'patient' : 'patients'}.`;
     result.className = 'verify-result ok';
+    toast(`Heap verified — all ${n} ${n === 1 ? 'patient' : 'patients'} in order.`);
   } else {
-    result.textContent = 'FAIL — the heap property is broken!';
+    result.textContent = 'Heap property is broken.';
     result.className = 'verify-result fail';
+    toast('Heap property is broken.', true);
   }
 }
+
+/* ------------------------------------------------------------------ views */
+
+function activateView(name, focusTab = false) {
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    const active = btn.dataset.view === name;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+    btn.tabIndex = active ? 0 : -1;
+    if (active && focusTab) btn.focus();
+  });
+  document.querySelectorAll('.view').forEach(view => {
+    view.hidden = view.id !== `view-${name}`;
+  });
+  if (name === 'heap') requestAnimationFrame(renderTree);
+}
+
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => activateView(btn.dataset.view));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const tabs = [...document.querySelectorAll('[data-view]')];
+    const i = tabs.indexOf(btn);
+    const step = e.key === 'ArrowRight' ? 1 : -1;
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    activateView(next.dataset.view, true);
+  });
+});
+
+/* ---------------------------------------------------------------- intake */
+
+const intakeDialog = document.getElementById('intake-dialog');
+
+function openIntake() {
+  clearFormError();
+  if (!intakeDialog.open) intakeDialog.showModal();
+  requestAnimationFrame(() => document.getElementById('name').focus());
+}
+
+function closeIntake() {
+  if (intakeDialog.open) intakeDialog.close();
+}
+
+document.getElementById('new-patient').addEventListener('click', openIntake);
+document.querySelectorAll('[data-open-intake]').forEach(btn => {
+  btn.addEventListener('click', openIntake);
+});
+document.getElementById('intake-close').addEventListener('click', closeIntake);
+document.getElementById('intake-cancel').addEventListener('click', closeIntake);
+['name', 'age', 'triage', 'symptoms'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', clearFormError);
+  el.addEventListener('change', clearFormError);
+});
 
 /* ----------------------------------------------------------------- wiring */
 
@@ -1148,6 +1226,14 @@ document.getElementById('insp-update').addEventListener('click', () => {
 });
 document.getElementById('insp-cancel').addEventListener('click', () => {
   if (selectedId != null) handleCancel(selectedId);
+});
+document.getElementById('insp-close').addEventListener('click', () => {
+  selectedId = null;
+  render();
+});
+document.getElementById('drawer-scrim').addEventListener('click', () => {
+  selectedId = null;
+  render();
 });
 
 document.getElementById('search').addEventListener('input', (e) => {
@@ -1177,7 +1263,10 @@ document.getElementById('mix-bar').addEventListener('click', (e) => {
   levelFilter = levelFilter === band.dataset.mix ? 'all' : band.dataset.mix;
   renderQueue();
   renderMix();
-  document.getElementById('ledger').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  activateView('board');
+  setTimeout(() => {
+    document.getElementById('ledger').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 40);
 });
 
 queueBody.addEventListener('click', (e) => {
@@ -1190,6 +1279,15 @@ queueBody.addEventListener('click', (e) => {
   }
   const row = e.target.closest('tr[data-id]');
   if (row) selectPatient(row.dataset.id);
+});
+
+queueBody.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (e.target.closest('button')) return;
+  const row = e.target.closest('tr[data-id]');
+  if (!row) return;
+  e.preventDefault();
+  selectPatient(row.dataset.id);
 });
 
 svg.addEventListener('click', (e) => {
@@ -1234,6 +1332,9 @@ document.getElementById('dialog-form').addEventListener('submit', applyUpdate);
 document.getElementById('dialog-cancel').addEventListener('click', () => {
   document.getElementById('priority-dialog').close();
 });
+document.getElementById('dialog-close').addEventListener('click', () => {
+  document.getElementById('priority-dialog').close();
+});
 
 document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
@@ -1249,7 +1350,8 @@ document.addEventListener('keydown', (e) => {
   switch (e.key) {
     case '/':
       e.preventDefault();
-      document.getElementById('search').focus();
+      activateView('board');
+      setTimeout(() => document.getElementById('search').focus(), 30);
       break;
     case '?':
       e.preventDefault();
@@ -1268,7 +1370,7 @@ document.addEventListener('keydown', (e) => {
   switch (e.key.toLowerCase()) {
     case 'n':
       e.preventDefault();
-      document.getElementById('name').focus();
+      openIntake();
       break;
     case 't':
       e.preventDefault();
@@ -1276,7 +1378,8 @@ document.addEventListener('keydown', (e) => {
       break;
     case 'v':
       e.preventDefault();
-      verifyHeap();
+      activateView('heap');
+      setTimeout(verifyHeap, 40);
       break;
     case 'u':
       e.preventDefault();

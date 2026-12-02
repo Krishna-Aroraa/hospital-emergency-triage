@@ -6,10 +6,10 @@
 
 A menu-driven C program that decides **which emergency patient is treated next**. Patients are ranked by triage severity; patients with the same severity are treated in arrival order (FIFO). The heap is written from scratch — no STL, no `std::priority_queue`, no library collection. Only the C standard library is used for text, files and time.
 
-A companion **website** mirrors the same comparator and heap operations so the structure can be demonstrated live in a browser. The root page is a short landing page; the interactive heap visualizer lives one click away.
+A companion **website** mirrors the same comparator and heap operations so the structure can be demonstrated live in a browser. The root page is a short landing page; the staff waiting-list workspace and heap view live one click away.
 
 **Live site (home):** https://krishna-aroraa.github.io/hospital-emergency-triage/  
-**Live visualizer:** https://krishna-aroraa.github.io/hospital-emergency-triage/app.html  
+**Live workspace:** https://krishna-aroraa.github.io/hospital-emergency-triage/app.html  
 **Repository:** https://github.com/Krishna-Aroraa/hospital-emergency-triage
 
 ![Triage Ledger landing page](docs/screenshot_home.jpg)
@@ -177,24 +177,24 @@ The height of a complete binary tree with `n` nodes is `⌊log₂ n⌋`, and eac
 The `docs/` folder contains the static site. It is **not** a replacement for the graded C program; it is the presentation layer for the demo.
 
 - `docs/index.html` — the **home page**: deep hospital green, a clinical red waiting board, the project summary and the entry points.
-- `docs/app.html` — the **visualizer**: a printed ledger sheet on a green desk, with red rules, a sticky index rail and the full heap workspace.
+- `docs/app.html` — the **staff workspace**: a calm waiting-list board with a next-patient card, a searchable list, a quick intake form and a full heap view.
 
 **Live home:** https://krishna-aroraa.github.io/hospital-emergency-triage/  
-**Live visualizer:** https://krishna-aroraa.github.io/hospital-emergency-triage/app.html
+**Live workspace:** https://krishna-aroraa.github.io/hospital-emergency-triage/app.html
 
-The visualizer is an asymmetric printed sheet with a sticky index rail, a form-style intake slip, a ruled waiting-list ledger, a graph-paper heap specimen, a next-patient ticket, a record inspector and a shift logbook — not a dashboard of rounded cards.
+The workspace is built around the two questions staff actually ask: *who is next?* and *who is waiting?* The next patient is a single card; everything else is one click away. Clinical green carries the chrome, white cards carry the data, and red is reserved for the one urgent action.
 
-![Heap visualizer](docs/screenshot_web.jpg)
+![Staff waiting-list workspace](docs/screenshot_web.jpg)
 
 What it does:
 
-- **Waiting list** with live waiting times, treatment/arrival order toggle, triage filters, ID/name search, and per-row amend/cancel actions.
-- **Next to be seen** ticket for the root of the heap, with a one-click *Treat this patient* button.
-- **Heap specimen** — the tree and the array are both clickable; selecting a node opens its full record, array index, parent, children and rank.
+- **Next patient card** for the root of the heap — level, name, age, arrival time, waiting time and a one-click *Treat this patient* button.
+- **Waiting list** with live waiting times, treatment/arrival order toggle, triage filter chips, ID/name search, and per-row amend/cancel actions. The next patient is highlighted in the list.
+- **Quick intake** — *New patient* opens a short form with inline validation; a successful registration goes straight into the heap.
+- **Patient record drawer** — click any row (or any node in Heap view) to open the full record: symptoms, arrival, waiting time, rank, array index, parent and children.
+- **Heap view** — the same queue as a clickable binary tree and array, with the L1–L5 priority mix, live stats and a heap-invariant check.
 - **Sift record** — every insert, extract, update and delete records its comparisons, swaps and steps; the steps can be replayed and the affected nodes flash in the tree and array.
-- **Priority mix** bar — the L1–L5 distribution; click a band to filter the ledger.
-- **Shift log and undo** — the last operation can be undone from the log, the inline toast, or `Ctrl+Z`.
-- **Heap invariant check** (the same parent/child test as `validate_heap`).
+- **Undo** — the last operation can be undone from the toast, the top bar or `Ctrl+Z`.
 - **Keyboard shortcuts** — `N` new, `T` treat, `/` search, `V` verify, `U` undo, `?` help.
 
 The comparator, `sift_up`, `sift_down`, `heapify`, insert, extract-min, update, delete and the FIFO tie-break are all re-implemented in `docs/app.js` with the same rules as the C code. The queue is persisted to `localStorage`; *Load demo* reseeds nine patients and *Clear list* gives a clean queue.
@@ -209,9 +209,9 @@ python -m http.server 8000
 ```
 
 3. Open the **home page** at <http://localhost:8000/docs/>.
-4. Click **Open the visualizer**, or go directly to <http://localhost:8000/docs/app.html>.
+4. Click **Open the staff workspace**, or go directly to <http://localhost:8000/docs/app.html>.
 
-If you do not have Python, any static server works (for example `npx serve docs` or the VS Code Live Server extension). You can also double-click `docs/index.html` and use the *Open the visualizer* button; a local server is recommended because some browsers restrict `localStorage` on `file://`, which is what keeps the queue between refreshes.
+If you do not have Python, any static server works (for example `npx serve docs` or the VS Code Live Server extension). You can also double-click `docs/index.html` and use the *Open the staff workspace* button; a local server is recommended because some browsers restrict `localStorage` on `file://`, which is what keeps the queue between refreshes.
 
 The site is ready for **GitHub Pages**: publish the `docs/` folder (Settings → Pages → Deploy from branch → `/docs`). The root URL serves the home page; the visualizer is at `/app.html`.
 
@@ -307,15 +307,15 @@ The program creates `triage_data.txt` in the **current working directory** when 
 ├── AI_LOG.md                    # AI usage log (required deliverable)
 ├── docs/
 │   ├── index.html               # landing page (green / red home page)
-│   ├── app.html                 # interactive heap visualizer
+│   ├── app.html                 # staff waiting list + heap view
 │   ├── home.css                 # landing-page styles
-│   ├── style.css                # visualizer styles
+│   ├── style.css                # workspace styles
 │   ├── app.js                   # same comparator + heap, in JavaScript
 │   ├── favicon.svg
 │   ├── sample_run.txt           # annotated console transcript
 │   ├── raw_session.txt          # real captured console output
 │   ├── screenshot_home.jpg      # landing page
-│   ├── screenshot_web.jpg       # web visualizer
+│   ├── screenshot_web.jpg       # staff workspace
 │   ├── screenshot_menu.png
 │   ├── screenshot_queue.png
 │   ├── screenshot_heap.png
