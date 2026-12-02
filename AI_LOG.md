@@ -103,6 +103,22 @@ These are the main prompts given to the AI, in order. Short follow-up prompts (f
 
 The heap logic was untouched; only the presentation layer changed.
 
+### Prompt 8 — Make it interactive, not just re-coloured
+
+> “Need more interactive elements. The webpage is too lifeless. More polish and change aesthetic a bit. It still looks too AI like. Last time when I told to change aesthetic you just changed the colour palette. There are many things which decide a UI style other than colour palette.”
+
+**AI response:** Treated the criticism as structural, not cosmetic:
+
+- **Layout:** replaced the equal-card grid with an asymmetric printed sheet — a sticky index rail, a compact masthead, a wide ruled ledger, a specimen panel, a side record stack and a logbook.
+- **Controls:** added treatment/arrival order, triage filters, ID/name search, per-row amend/cancel, and a priority-mix bar whose bands filter the ledger.
+- **Records:** a *Next to be seen* ticket for the root with one-click treatment; clicking a tree node, array cell or ledger row opens a full record with parent, children, rank, index and live wait.
+- **Sift visibility:** every operation records comparisons, swaps and human-readable steps; the steps auto-replay and flash the affected nodes and cells.
+- **Undo and feedback:** a shift log with one-step undo, undo actions in toasts, and keyboard shortcuts (`N`, `T`, `/`, `V`, `U`, `?`).
+- **Typography and detail:** Instrument Serif + IBM Plex, dotted index leaders, ledger rules, a triage ticket, graph paper, a stamp and fold marks — no gradients, glows or pill buttons.
+- **Accessibility:** fixed SVG/array control names so visible labels are included in the accessible name; Lighthouse accessibility and best practices stayed at **1.00**.
+
+The comparator, sift functions, persistence and all heap behaviour were left untouched.
+
 ---
 
 ## 3. What the AI did vs. what the team did
@@ -114,7 +130,7 @@ The heap logic was untouched; only the presentation layer changed.
 | Coding (C11) | Drafted `hospital_triage.c` (heap, menu, validation, file I/O) | Compiled it, read every function, traced insert/extract/update/cancel by hand, made the final code their own |
 | Edge cases | Added empty/full/not-found/duplicate/invalid-input handling and a self-test mode | Ran the program, tried additional inputs, verified the messages and heap state |
 | Testing | Ran 25 built-in assertions and 10 scripted end-to-end tests; fixed the issues in section 4 | Re-ran the demo on the lab machine; rehearsed the live demo |
-| Web visualizer | Drafted `docs/index.html`, `style.css`, `app.js`; later re-skinned it as a printed ledger | Reviewed the comparator and sift logic against the C code; tested the UI in a browser |
+| Web visualizer | Drafted `docs/index.html`, `style.css`, `app.js`, then rebuilt it as an interactive printed ledger | Reviewed the comparator and sift logic against the C code; tested the UI in a browser |
 | README / AI log | Drafted both documents | Replaced placeholders with names/USNs, verified the sample run, added their own review notes |
 | Viva | Produced the “viva map” (section 12 of the README) | Every member practised explaining each function and each complexity claim |
 
@@ -138,6 +154,8 @@ These issues were found while compiling and running the scripted tests. They are
 | 8 | The first demo visit showed an empty page, which made the visualizer look broken. | First browser load. | Seed the demo queue automatically when no saved state exists; `Reset` still gives a clean empty queue. |
 | 9 | Small labels and the amber “warn” text failed WCAG contrast (3.26–4.15:1) on the paper background. | Lighthouse accessibility audit. | Darkened the muted, faint, amber and L2 inks; accessibility rose from 0.96 to **1.00**. |
 | 10 | The documented “AI dashboard” look read as generic and over-designed. | Design review. | Replaced the whole skin with a printed triage-ledger aesthetic; the heap code and behaviour did not change. |
+| 11 | The page still felt static: an empty inspector, a hidden trace panel and no obvious next action. | Design review after the first re-skin. | Added the next-patient ticket, priority-mix filter, always-visible sift record with replay, shift log, undo and keyboard shortcuts. |
+| 12 | Lighthouse flagged the SVG nodes and array cells for accessible names that did not include their visible text. | Lighthouse accessibility audit. | Rebuilt the labels so they include the level and ID shown on screen; accessibility returned to **1.00**. |
 
 ### Verification after the fixes
 

@@ -177,15 +177,20 @@ The `docs/` folder contains a static site that mirrors the C heap. It is **not**
 
 **Live site:** https://krishna-aroraa.github.io/hospital-emergency-triage/
 
-What it shows:
+The layout is an asymmetric printed sheet with a sticky index rail, a form-style intake slip, a ruled waiting-list ledger, a graph-paper heap specimen, a next-patient ticket, a record inspector and a shift logbook — not a dashboard of rounded cards.
 
-- the **waiting list** in priority order, with live waiting times;
-- the **heap tree** and the underlying **array** side by side;
-- **live comparison/swap counters** after every insert, extract, update or delete;
-- the **heap invariant check** (the same parent/child test as `validate_heap`);
-- the complexity table and the `sift_up` source.
+What it does:
 
-The comparator, `sift_up`, `sift_down`, `heapify`, insert, extract-min, update, delete and the FIFO tie-break are all re-implemented in `docs/app.js` with the same rules as the C code.
+- **Waiting list** with live waiting times, treatment/arrival order toggle, triage filters, ID/name search, and per-row amend/cancel actions.
+- **Next to be seen** ticket for the root of the heap, with a one-click *Treat this patient* button.
+- **Heap specimen** — the tree and the array are both clickable; selecting a node opens its full record, array index, parent, children and rank.
+- **Sift record** — every insert, extract, update and delete records its comparisons, swaps and steps; the steps can be replayed and the affected nodes flash in the tree and array.
+- **Priority mix** bar — the L1–L5 distribution; click a band to filter the ledger.
+- **Shift log and undo** — the last operation can be undone from the log, the inline toast, or `Ctrl+Z`.
+- **Heap invariant check** (the same parent/child test as `validate_heap`).
+- **Keyboard shortcuts** — `N` new, `T` treat, `/` search, `V` verify, `U` undo, `?` help.
+
+The comparator, `sift_up`, `sift_down`, `heapify`, insert, extract-min, update, delete and the FIFO tie-break are all re-implemented in `docs/app.js` with the same rules as the C code. The queue is persisted to `localStorage`; *Load demo* reseeds nine patients and *Clear list* gives a clean queue.
 
 ### Run it locally
 
