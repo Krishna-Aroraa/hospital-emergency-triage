@@ -3,504 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Companion visualizer for a hospital emergency triage priority queue implemented as a hand-written binary min-heap in C11.">
-  <title>Triage Ledger — Emergency Department Waiting List</title>
+  <meta name="description" content="Triage Ledger — a hand-written C11 binary min-heap for a hospital emergency department waiting list, with an interactive browser companion.">
+  <title>Triage Ledger — Emergency Department Priority Queue</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <div class="page">
-    <!-- ------------------------------------------------------------ -->
-    <!-- Index rail                                                   -->
-    <!-- ------------------------------------------------------------ -->
-    <aside class="rail" aria-label="Page index">
-      <div class="rail-brand">
-        <span class="rail-ed">ED</span>
-        <span class="rail-sub">Triage<br>ledger</span>
-      </div>
+  <div class="home-shell">
+    <header class="home-top">
+      <a class="home-brand" href="index.html">
+        <span class="brand-ed">ED</span>
+        <span class="brand-word"><b>Triage Ledger</b>1BAI303 · Capstone AAT</span>
+      </a>
+      <span class="home-meta">Emergency Department · Data Structures &amp; Applications</span>
+      <a class="home-top-link" href="app.html">Open visualizer&nbsp;↗</a>
+    </header>
 
-      <nav class="rail-nav">
-        <a href="#intake"><span>01</span>Intake</a>
-        <a href="#ledger"><span>02</span>Ledger</a>
-        <a href="#specimen"><span>03</span>Specimen</a>
-        <a href="#nextup"><span>04</span>Record</a>
-        <a href="#notes"><span>05</span>Notes</a>
-      </nav>
-
-      <div class="rail-clock">
-        <span class="rail-label">Shift clock</span>
-        <strong id="clock">--:--:--</strong>
-        <span class="rail-date" id="clock-date">—</span>
-      </div>
-
-      <div class="rail-keys">
-        <span class="rail-label">Keys</span>
-        <p><kbd>N</kbd> new <kbd>T</kbd> treat</p>
-        <p><kbd>/</kbd> find <kbd>V</kbd> verify</p>
-        <p><kbd>U</kbd> undo <kbd>?</kbd> all keys</p>
-      </div>
-
-      <div class="rail-foot">1BAI303<br>Capstone AAT</div>
-    </aside>
-
-    <div class="sheet">
-      <div class="crops" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-      <!-- ---------------------------------------------------------- -->
-      <!-- Masthead                                                   -->
-      <!-- ---------------------------------------------------------- -->
-      <header class="masthead">
-        <div class="masthead-bar">
-          <span>Emergency Department</span>
-          <span>Form ED-TR / 01</span>
-          <span>1BAI303 · Data Structures &amp; Applications</span>
-          <span class="masthead-clock" id="masthead-clock">--:--</span>
+    <main>
+      <section class="home-hero">
+        <div class="home-copy">
+          <p class="home-kicker">C11 · hand-written binary min-heap</p>
+          <h1>The sickest patient is seen <em>first.</em></h1>
+          <svg class="home-underline" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 8C48 3 82 10 122 6S206 2 298 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <p class="home-lede">
+            A priority queue for an emergency department waiting list. Triage
+            level decides the order; arrival time breaks the tie. Every sift is
+            exposed in a browser companion that mirrors the C heap.
+          </p>
+          <div class="home-actions">
+            <a class="home-btn home-btn-red" href="app.html">Open the visualizer</a>
+            <a class="home-btn home-btn-ghost" href="https://github.com/Krishna-Aroraa/hospital-emergency-triage/blob/main/hospital_triage.c" target="_blank" rel="noreferrer">Read the C source&nbsp;↗</a>
+          </div>
+          <dl class="home-facts">
+            <div><dt>Structure</dt><dd>Binary min-heap</dd></div>
+            <div><dt>Insert / treat</dt><dd>O(log n)</dd></div>
+            <div><dt>Capacity</dt><dd>100 patients</dd></div>
+            <div><dt>Tie-break</dt><dd>FIFO</dd></div>
+          </dl>
         </div>
 
-        <div class="masthead-body">
-          <div class="masthead-title">
-            <p class="kicker">Waiting-list record</p>
-            <h1>Triage <em>Ledger</em></h1>
-            <svg class="hand-underline" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M2 8C48 3 82 10 122 6S206 2 298 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-            <p class="standfirst">
-              The sickest patient is seen first; among equals, the one who arrived
-              first. A binary min-heap written by hand in C11 — no library
-              collections, no shortcut.
-            </p>
-          </div>
-          <div class="masthead-aside">
-            <span class="stamp">C11<br><em>min-heap</em></span>
-            <a class="source-link" href="https://github.com/Krishna-Aroraa/hospital-emergency-triage/blob/main/hospital_triage.c" target="_blank" rel="noreferrer">Source&nbsp;↗</a>
-          </div>
-        </div>
-
-        <ul class="masthead-notes">
-          <li><span>Waiting</span><b id="ticker-waiting">0</b></li>
-          <li><span>Critical L1–L2</span><b id="ticker-critical">0</b></li>
-          <li><span>Next patient</span><b id="ticker-next">—</b></li>
-          <li><span>Average wait</span><b id="ticker-avg">0s</b></li>
-        </ul>
-      </header>
-
-      <main class="content">
-        <div class="row row-a">
-          <!-- ------------------------------------------------------ -->
-          <!-- Intake                                                 -->
-          <!-- ------------------------------------------------------ -->
-          <section id="intake" class="panel intake-panel" aria-labelledby="intake-h">
-            <div class="panel-head">
-              <h2 id="intake-h"><span class="sec">01</span> Patient intake</h2>
-              <span class="hint">L1 is most critical</span>
-            </div>
-
-            <form id="register-form" autocomplete="off">
-              <label class="field">
-                <span>Name</span>
-                <input id="name" name="name" type="text" maxlength="50" placeholder="e.g. Rohan Das" required>
-              </label>
-
-              <div class="row-fields">
-                <label class="field">
-                  <span>Age</span>
-                  <input id="age" name="age" type="number" min="0" max="120" placeholder="45" required>
-                </label>
-                <label class="field">
-                  <span>Triage level</span>
-                  <select id="triage" name="triage" required>
-                    <option value="1">1 · Resuscitation</option>
-                    <option value="2">2 · Emergent</option>
-                    <option value="3" selected>3 · Urgent</option>
-                    <option value="4">4 · Less urgent</option>
-                    <option value="5">5 · Non-urgent</option>
-                  </select>
-                </label>
-              </div>
-
-              <label class="field">
-                <span>Symptoms</span>
-                <textarea id="symptoms" name="symptoms" rows="2" maxlength="100" placeholder="e.g. Chest pain and shortness of breath" required></textarea>
-              </label>
-
-              <button class="btn-ink wide" type="submit">Add to waiting list</button>
-            </form>
-
-            <div class="rule"></div>
-
-            <div class="quick-actions">
-              <button id="demo" type="button">Load demo</button>
-              <button id="reset" type="button">Clear list</button>
-            </div>
-
-            <div class="legend" aria-label="Triage colour legend">
-              <span><i class="dot l1"></i>1 Critical</span>
-              <span><i class="dot l2"></i>2 Emergent</span>
-              <span><i class="dot l3"></i>3 Urgent</span>
-              <span><i class="dot l4"></i>4 Less urgent</span>
-              <span><i class="dot l5"></i>5 Non-urgent</span>
-            </div>
-
-            <p class="fineprint">
-              The graded structure is <code>hospital_triage.c</code>. This page is a
-              browser reading of the same comparator and the same sift operations.
-            </p>
-          </section>
-
-          <!-- ------------------------------------------------------ -->
-          <!-- Ledger                                                 -->
-          <!-- ------------------------------------------------------ -->
-          <section id="ledger" class="panel queue-panel" aria-labelledby="ledger-h">
-            <div class="panel-head queue-head">
-              <div>
-                <h2 id="ledger-h"><span class="sec">02</span> Waiting list</h2>
-                <span class="hint" id="status-line" aria-live="polite">0 patients waiting</span>
-              </div>
-              <div class="queue-tools">
-                <label class="search">
-                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                  <input id="search" type="search" placeholder="Search ID / name" aria-label="Search patient by ID or name">
-                </label>
-                <button id="treat" class="btn-red" type="button">Treat next</button>
-              </div>
-            </div>
-
-            <div class="queue-toolbar">
-              <div class="seg" role="group" aria-label="Row order">
-                <button type="button" class="seg-btn is-active" data-order="priority" aria-pressed="true">Treatment order</button>
-                <button type="button" class="seg-btn" data-order="arrival" aria-pressed="false">Arrival order</button>
-              </div>
-              <div class="chips" role="group" aria-label="Filter by triage level">
-                <button type="button" class="chip is-active" data-filter="all">All <b data-count="all">0</b></button>
-                <button type="button" class="chip" data-filter="critical">L1–L2 <b data-count="critical">0</b></button>
-                <button type="button" class="chip" data-filter="urgent">L3 <b data-count="urgent">0</b></button>
-                <button type="button" class="chip" data-filter="minor">L4–L5 <b data-count="minor">0</b></button>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table class="queue-table">
-                <thead>
-                  <tr>
-                    <th class="c-rank">#</th>
-                    <th class="c-id">ID</th>
-                    <th>Patient</th>
-                    <th class="c-priority">Priority</th>
-                    <th class="c-wait">Waiting</th>
-                    <th class="c-actions">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="queue-body"></tbody>
-              </table>
-            </div>
-
-            <div id="empty-state" class="empty-state" hidden>
-              <p class="empty-kicker">No entries</p>
-              <h3>The waiting list is empty</h3>
-              <p>Add a patient from the intake form, or load the demo list.</p>
-            </div>
-
-            <div class="queue-footer">
-              <span class="live"><i></i> <span id="view-note">Priority order, live</span></span>
-              <span class="mono" id="footer-count">0 / 100</span>
-            </div>
-          </section>
-        </div>
-
-        <div class="row row-b">
-          <!-- ------------------------------------------------------ -->
-          <!-- Heap specimen                                          -->
-          <!-- ------------------------------------------------------ -->
-          <section id="specimen" class="panel heap-panel" aria-labelledby="heap-h">
-            <div class="panel-head">
-              <h2 id="heap-h"><span class="sec">03</span> Heap specimen</h2>
-              <span class="hint" id="heap-note">root = next patient</span>
-            </div>
-
-            <div class="tree-wrap">
-              <span class="tree-tag" aria-hidden="true">root = next →</span>
-              <svg id="tree" viewBox="0 0 900 430" role="img" aria-label="Binary min-heap tree. Click a node to inspect the patient."></svg>
-            </div>
-            <p class="figcaption"><span>Fig. 1</span> Click any node to open its full record and its place in the array.</p>
-
-            <div class="array-head">
-              <h3>Array representation</h3>
-              <span class="hint mono" id="array-note">0 nodes</span>
-            </div>
-            <div id="array" class="array" aria-label="Heap array"></div>
-
-            <div id="trace" class="trace">
-              <div class="trace-head">
-                <span class="trace-label">Sift record</span>
-                <span class="trace-op" id="trace-op">idle</span>
-                <span class="trace-detail" id="trace-detail">no operation yet</span>
-                <button id="trace-replay" class="mini" type="button" disabled>Replay</button>
-              </div>
-              <ol id="trace-steps" class="trace-steps">
-                <li class="trace-more">Register or treat a patient to record the comparisons and swaps.</li>
-              </ol>
-              <p class="trace-why">Lower triage level wins; if levels tie, the earlier <code>arrivalSeq</code> wins.</p>
-            </div>
-
-            <div class="stats">
-              <div class="stat">
-                <span>Waiting</span>
-                <strong id="stat-waiting">0</strong>
-              </div>
-              <div class="stat">
-                <span>Critical L1–L2</span>
-                <strong id="stat-critical">0</strong>
-              </div>
-              <div class="stat">
-                <span>Average wait</span>
-                <strong id="stat-avg">0s</strong>
-              </div>
-              <div class="stat">
-                <span>Heap height</span>
-                <strong id="stat-height">0</strong>
-              </div>
-            </div>
-
-            <div class="mix" aria-label="Priority mix">
-              <div class="mix-head">
-                <span>Priority mix</span>
-                <span class="mono" id="mix-note">0 waiting</span>
-              </div>
-              <div id="mix-bar" class="mix-bar" role="group" aria-label="Priority mix. Click a band to filter the waiting list."></div>
-              <div id="mix-scale" class="mix-scale"></div>
-            </div>
-            <p class="mix-hint">Click a band to filter the waiting list by that priority.</p>
-
-            <div class="verify">
-              <button id="verify" type="button" class="wide">Verify heap invariant</button>
-              <p id="verify-result" class="verify-result" aria-live="polite">Every parent has priority over its children.</p>
-            </div>
-          </section>
-
-          <!-- ------------------------------------------------------ -->
-          <!-- Side stack                                             -->
-          <!-- ------------------------------------------------------ -->
-          <div class="side-stack">
-            <section id="nextup" class="panel nextup-panel" aria-labelledby="nextup-h">
-              <div class="panel-head">
-                <h2 id="nextup-h"><span class="sec">04</span> Next to be seen</h2>
-                <span class="hint mono">root [0]</span>
-              </div>
-
-              <div id="nextup-empty" class="nextup-empty">
-                <p>The queue is empty. Register a patient to see who is next.</p>
-              </div>
-
-              <div id="nextup-body" hidden>
-                <div class="nextup-top">
-                  <span class="nextup-level" id="nextup-level">L1</span>
-                  <div class="nextup-name">
-                    <h3 id="nextup-name">—</h3>
-                    <p id="nextup-symptoms">—</p>
-                  </div>
-                </div>
-                <dl class="nextup-meta">
-                  <div><dt>ID</dt><dd id="nextup-pid">—</dd></div>
-                  <div><dt>Triage</dt><dd id="nextup-triage">—</dd></div>
-                  <div><dt>Arrived</dt><dd id="nextup-arrived">—</dd></div>
-                  <div><dt>Waiting</dt><dd id="nextup-wait">—</dd></div>
-                </dl>
-                <button id="nextup-treat" class="btn-red wide" type="button">Treat this patient</button>
-              </div>
-            </section>
-
-            <section id="inspector" class="panel inspector-panel" aria-labelledby="inspector-h">
-              <div class="panel-head">
-                <h2 id="inspector-h"><span class="sec">05</span> Selected record</h2>
-                <span class="hint" id="inspector-hint">click a node</span>
-              </div>
-
-              <div id="inspector-empty" class="inspector-empty">
-                <span class="inspector-arrow" aria-hidden="true">↖</span>
-                <p>Pick a node in the tree, a cell in the array, or a row in the ledger. The full record and its heap position appear here.</p>
-              </div>
-
-              <div id="inspector-body" hidden>
-                <div class="inspector-name">
-                  <span class="inspector-id" id="insp-id">#—</span>
-                  <h3 id="insp-name">—</h3>
-                  <p id="insp-symptoms">—</p>
-                </div>
-
-                <dl class="inspector-grid">
-                  <div><dt>Level</dt><dd id="insp-level">—</dd></div>
-                  <div><dt>Age</dt><dd id="insp-age">—</dd></div>
-                  <div><dt>Rank</dt><dd id="insp-rank">—</dd></div>
-                  <div><dt>Array index</dt><dd id="insp-index">—</dd></div>
-                  <div><dt>Parent</dt><dd id="insp-parent">—</dd></div>
-                  <div><dt>Children</dt><dd id="insp-children">—</dd></div>
-                  <div><dt>Arrived</dt><dd id="insp-arrived">—</dd></div>
-                  <div><dt>Waiting</dt><dd id="insp-wait">—</dd></div>
-                </dl>
-
-                <div class="inspector-actions">
-                  <button id="insp-update" type="button">Amend priority</button>
-                  <button id="insp-cancel" type="button" class="btn-quiet">Cancel patient</button>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel log-panel" aria-labelledby="log-h">
-              <div class="panel-head">
-                <h2 id="log-h"><span class="sec">06</span> Shift log</h2>
-                <button id="undo" class="mini" type="button" disabled>Undo</button>
-              </div>
-              <ol id="history" class="history">
-                <li class="history-empty">No operations yet.</li>
-              </ol>
-            </section>
-          </div>
-        </div>
-
-        <!-- -------------------------------------------------------- -->
-        <!-- Reference                                                -->
-        <!-- -------------------------------------------------------- -->
-        <section id="notes" class="notes">
-          <div class="notes-col">
-            <div class="panel-head">
-              <h2><span class="sec">07</span> Cost of operations</h2>
-              <span class="hint">n = patients waiting</span>
-            </div>
-            <table class="complexity-table">
-              <thead>
-                <tr><th>Operation</th><th>Method</th><th>Time</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Register (insert)</td><td>append + sift up</td><td class="mono good">O(log n)</td></tr>
-                <tr><td>Treat next (extract-min)</td><td>root + sift down</td><td class="mono good">O(log n)</td></tr>
-                <tr><td>Peek next</td><td>read heap[0]</td><td class="mono good">O(1)</td></tr>
-                <tr><td>Search by ID</td><td>linear scan</td><td class="mono warn">O(n)</td></tr>
-                <tr><td>Update priority</td><td>scan + sift</td><td class="mono warn">O(n)</td></tr>
-                <tr><td>Cancel patient</td><td>scan + repair</td><td class="mono warn">O(n)</td></tr>
-                <tr><td>Show priority order</td><td>copy + extract</td><td class="mono warn">O(n log n)</td></tr>
-                <tr><td>Load file</td><td>bottom-up heapify</td><td class="mono good">O(n)</td></tr>
-              </tbody>
-            </table>
-            <p class="note">
-              The heap is ordered by priority, not by ID, so search, update and
-              cancel scan the array. With <code>n ≤ 100</code> that is easily fast
-              enough; an ID index is listed as future work.
-            </p>
+        <aside class="home-board" aria-label="Example emergency waiting list">
+          <div class="board-head">
+            <span>Next in line</span>
+            <span class="board-live"><i aria-hidden="true"></i>C11 · live demo</span>
           </div>
 
-          <div class="notes-col">
-            <div class="panel-head">
-              <h2><span class="sec">08</span> How the order is kept</h2>
-              <span class="hint">complete tree in an array</span>
+          <div class="board-root">
+            <span class="board-rank" aria-hidden="true">01</span>
+            <div>
+              <p class="board-level">Level 1 · Resuscitation</p>
+              <h2 class="board-name">Dev Patel</h2>
+              <p class="board-sym">61 yrs · Cardiac arrest, unresponsive</p>
             </div>
-            <div class="steps">
-              <div class="step">
-                <span class="step-num">1</span>
-                <div><strong>Insert</strong><p>Append the patient, then sift up while it outranks its parent.</p></div>
-              </div>
-              <div class="step">
-                <span class="step-num">2</span>
-                <div><strong>Treat next</strong><p>The root is the most critical. Move the last node to the root and sift down.</p></div>
-              </div>
-              <div class="step">
-                <span class="step-num">3</span>
-                <div><strong>Update or cancel</strong><p>Change or remove in place, then repair the heap with a sift up or down.</p></div>
-              </div>
-              <div class="step">
-                <span class="step-num">4</span>
-                <div><strong>Fairness</strong><p>Same level? The smaller <code>arrivalSeq</code> wins, so the queue is FIFO within a level.</p></div>
-              </div>
-            </div>
-
-            <div class="code-card">
-              <div class="code-head"><span>C11 · heap core</span><span>sift_up</span></div>
-<pre><code><span class="kw">static void</span> <span class="fn">sift_up</span>(TriageQueue *q, <span class="kw">int</span> i) {
-  <span class="kw">while</span> (i &gt; 0) {
-    <span class="kw">int</span> parent = (i - 1) / 2;
-    <span class="kw">if</span> (!higher_priority(&amp;q-&gt;heap[i],
-                         &amp;q-&gt;heap[parent])) <span class="kw">break</span>;
-    swap_patients(&amp;q-&gt;heap[i], &amp;q-&gt;heap[parent]);
-    i = parent;
-  }
-}</code></pre>
-            </div>
+            <span class="board-wait">3m 41s</span>
           </div>
-        </section>
-      </main>
 
-      <footer class="footer">
-        <span>1BAI303 · Data Structures and Applications · Capstone AAT</span>
-        <span>C11 min-heap · no frameworks · <kbd>?</kbd> for keys</span>
-      </footer>
-    </div>
+          <ol class="board-list" aria-label="Next patients">
+            <li class="board-row"><span class="r">02</span><span class="n">Rohan Das</span><span class="lvl">L1</span><span class="w">3m 12s</span></li>
+            <li class="board-row"><span class="r">03</span><span class="n">Arjun Nair</span><span class="lvl">L2</span><span class="w">18m 04s</span></li>
+            <li class="board-row"><span class="r">04</span><span class="n">Sneha Rao</span><span class="lvl">L2</span><span class="w">12m 20s</span></li>
+            <li class="board-row"><span class="r">05</span><span class="n">Meera Iyer</span><span class="lvl">L3</span><span class="w">26m 51s</span></li>
+          </ol>
+
+          <p class="board-note">The root of the min-heap is always the patient to treat next.</p>
+          <a class="board-cta" href="app.html">Open the live ledger <span aria-hidden="true">→</span></a>
+        </aside>
+      </section>
+
+      <section class="home-strip" aria-label="How the project works">
+        <article>
+          <span class="num">01</span>
+          <h2>One comparator</h2>
+          <p>Lower triage level wins. If two patients share a level, the earlier <code>arrivalSeq</code> wins — so the queue is fair as well as urgent.</p>
+        </article>
+        <article>
+          <span class="num">02</span>
+          <h2>Hand-written</h2>
+          <p><code>sift_up</code>, <code>sift_down</code>, <code>heapify</code> and every menu operation are written from scratch in C11. No library collections.</p>
+        </article>
+        <article>
+          <span class="num">03</span>
+          <h2>Visible</h2>
+          <p>The companion page mirrors the same heap and lets you replay every comparison, swap and comparison count as the queue changes.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="home-foot">
+      <span>1BAI303 · Data Structures &amp; Applications</span>
+      <span>C11 min-heap · no frameworks</span>
+      <a href="https://github.com/Krishna-Aroraa/hospital-emergency-triage" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </footer>
   </div>
-
-  <!-- -------------------------------------------------------------- -->
-  <!-- Priority dialog                                                -->
-  <!-- -------------------------------------------------------------- -->
-  <dialog id="priority-dialog" class="dialog">
-    <form id="dialog-form" method="dialog">
-      <div class="dialog-head">
-        <p class="kicker">Amend record</p>
-        <h2>Update triage priority</h2>
-        <p>Change how urgently a waiting patient should be seen.</p>
-      </div>
-
-      <div class="dialog-patient">
-        <strong id="dialog-name">—</strong>
-        <span>Current: <b id="dialog-current">—</b></span>
-      </div>
-
-      <label class="field">
-        <span>New triage level</span>
-        <select id="dialog-level">
-          <option value="1">1 · Resuscitation</option>
-          <option value="2">2 · Emergent</option>
-          <option value="3">3 · Urgent</option>
-          <option value="4">4 · Less urgent</option>
-          <option value="5">5 · Non-urgent</option>
-        </select>
-      </label>
-
-      <p class="dialog-note">
-        The heap repairs itself with a single sift up or sift down, so the
-        change costs <code>O(log n)</code> after the <code>O(n)</code> lookup.
-      </p>
-
-      <div class="dialog-actions">
-        <button type="button" id="dialog-cancel">Cancel</button>
-        <button type="submit" class="btn-red">Save priority</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- -------------------------------------------------------------- -->
-  <!-- Keyboard dialog                                                -->
-  <!-- -------------------------------------------------------------- -->
-  <dialog id="keys-dialog" class="dialog keys-dialog">
-    <form method="dialog">
-      <div class="dialog-head">
-        <p class="kicker">Reference</p>
-        <h2>Keyboard</h2>
-      </div>
-      <dl class="key-list">
-        <div><dt><kbd>N</kbd></dt><dd>Focus the intake form</dd></div>
-        <div><dt><kbd>T</kbd></dt><dd>Treat the next patient</dd></div>
-        <div><dt><kbd>/</kbd></dt><dd>Search by ID or name</dd></div>
-        <div><dt><kbd>V</kbd></dt><dd>Verify the heap invariant</dd></div>
-        <div><dt><kbd>U</kbd> <span>or</span> <kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Undo the last change</dd></div>
-        <div><dt><kbd>Esc</kbd></dt><dd>Clear the current selection</dd></div>
-      </dl>
-      <div class="dialog-actions">
-        <button type="submit" class="btn-red">Close</button>
-      </div>
-    </form>
-  </dialog>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
 </body>
 </html>

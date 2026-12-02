@@ -6,12 +6,13 @@
 
 A menu-driven C program that decides **which emergency patient is treated next**. Patients are ranked by triage severity; patients with the same severity are treated in arrival order (FIFO). The heap is written from scratch — no STL, no `std::priority_queue`, no library collection. Only the C standard library is used for text, files and time.
 
-A companion **web visualizer** in [`docs/`](docs/index.html) mirrors the same comparator and heap operations so the structure can be demonstrated live in a browser.
+A companion **website** mirrors the same comparator and heap operations so the structure can be demonstrated live in a browser. The root page is a short landing page; the interactive heap visualizer lives one click away.
 
-**Live visualizer:** https://krishna-aroraa.github.io/hospital-emergency-triage/  
+**Live site (home):** https://krishna-aroraa.github.io/hospital-emergency-triage/  
+**Live visualizer:** https://krishna-aroraa.github.io/hospital-emergency-triage/app.html  
 **Repository:** https://github.com/Krishna-Aroraa/hospital-emergency-triage
 
-![Web visualizer](docs/screenshot_web.jpg)
+![Triage Ledger landing page](docs/screenshot_home.jpg)
 
 ---
 
@@ -171,13 +172,19 @@ The height of a complete binary tree with `n` nodes is `⌊log₂ n⌋`, and eac
 
 ---
 
-## 5. Companion web visualizer
+## 5. Companion website
 
-The `docs/` folder contains a static site that mirrors the C heap. It is **not** a replacement for the graded C program; it is a presentation layer for the demo. It is set like a printed emergency-department ledger — warm paper, ink rules, a single clinical red — rather than a dashboard.
+The `docs/` folder contains the static site. It is **not** a replacement for the graded C program; it is the presentation layer for the demo.
 
-**Live site:** https://krishna-aroraa.github.io/hospital-emergency-triage/
+- `docs/index.html` — the **home page**: deep hospital green, a clinical red waiting board, the project summary and the entry points.
+- `docs/app.html` — the **visualizer**: a printed ledger sheet on a green desk, with red rules, a sticky index rail and the full heap workspace.
 
-The layout is an asymmetric printed sheet with a sticky index rail, a form-style intake slip, a ruled waiting-list ledger, a graph-paper heap specimen, a next-patient ticket, a record inspector and a shift logbook — not a dashboard of rounded cards.
+**Live home:** https://krishna-aroraa.github.io/hospital-emergency-triage/  
+**Live visualizer:** https://krishna-aroraa.github.io/hospital-emergency-triage/app.html
+
+The visualizer is an asymmetric printed sheet with a sticky index rail, a form-style intake slip, a ruled waiting-list ledger, a graph-paper heap specimen, a next-patient ticket, a record inspector and a shift logbook — not a dashboard of rounded cards.
+
+![Heap visualizer](docs/screenshot_web.jpg)
 
 What it does:
 
@@ -192,17 +199,21 @@ What it does:
 
 The comparator, `sift_up`, `sift_down`, `heapify`, insert, extract-min, update, delete and the FIFO tie-break are all re-implemented in `docs/app.js` with the same rules as the C code. The queue is persisted to `localStorage`; *Load demo* reseeds nine patients and *Clear list* gives a clean queue.
 
-### Run it locally
+### Run the website locally
+
+1. Open a terminal in the repository root (the folder containing `README.md` and `docs/`).
+2. Start a static server:
 
 ```bash
-# from the repository root
 python -m http.server 8000
-# then open http://localhost:8000/docs/
 ```
 
-You can also double-click `docs/index.html`. A local server is recommended because some browsers restrict `localStorage` on `file://`.
+3. Open the **home page** at <http://localhost:8000/docs/>.
+4. Click **Open the visualizer**, or go directly to <http://localhost:8000/docs/app.html>.
 
-The site is ready for **GitHub Pages**: publish the `docs/` folder (Settings → Pages → Deploy from branch → `/docs`).
+If you do not have Python, any static server works (for example `npx serve docs` or the VS Code Live Server extension). You can also double-click `docs/index.html` and use the *Open the visualizer* button; a local server is recommended because some browsers restrict `localStorage` on `file://`, which is what keeps the queue between refreshes.
+
+The site is ready for **GitHub Pages**: publish the `docs/` folder (Settings → Pages → Deploy from branch → `/docs`). The root URL serves the home page; the visualizer is at `/app.html`.
 
 ---
 
@@ -295,12 +306,15 @@ The program creates `triage_data.txt` in the **current working directory** when 
 ├── README.md                    # this file
 ├── AI_LOG.md                    # AI usage log (required deliverable)
 ├── docs/
-│   ├── index.html               # companion web visualizer
-│   ├── style.css
+│   ├── index.html               # landing page (green / red home page)
+│   ├── app.html                 # interactive heap visualizer
+│   ├── home.css                 # landing-page styles
+│   ├── style.css                # visualizer styles
 │   ├── app.js                   # same comparator + heap, in JavaScript
 │   ├── favicon.svg
 │   ├── sample_run.txt           # annotated console transcript
 │   ├── raw_session.txt          # real captured console output
+│   ├── screenshot_home.jpg      # landing page
 │   ├── screenshot_web.jpg       # web visualizer
 │   ├── screenshot_menu.png
 │   ├── screenshot_queue.png
@@ -465,7 +479,7 @@ In short:
 - [x] Source code (`hospital_triage.c`) with hand-written min-heap
 - [x] `README.md` with problem, justification, complexity, sample run, team
 - [x] `AI_LOG.md`
-- [x] Companion web visualizer (`docs/index.html`)
+- [x] Companion website: landing page (`docs/index.html`) + visualizer (`docs/app.html`)
 - [x] Builds cleanly with `-Wall -Wextra -pedantic`
 - [x] 25 built-in self-tests + 10 scripted console tests pass
 - [ ] Replace team name/USN placeholders

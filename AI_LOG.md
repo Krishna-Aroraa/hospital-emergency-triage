@@ -119,6 +119,20 @@ The heap logic was untouched; only the presentation layer changed.
 
 The comparator, sift functions, persistence and all heap behaviour were left untouched.
 
+### Prompt 9 — Green/red palette, a home page and run instructions
+
+> “change the background to green and red and give a home page for the ui also and explain how to run the ui also”
+
+**AI response:**
+
+- **Two pages instead of one:** the root URL is now a landing page (`docs/index.html`) with a green ground and a clinical red waiting board; the old visualizer moved unchanged in behaviour to `docs/app.html`. The rail, footer and both calls to action link the two pages.
+- **Green/red chrome:** the visualizer’s desk is deep hospital green with a faint grid; the paper sheet carries red top, left and bottom edges, and the red remains the single accent inside the sheet. The landing board is a red panel with a halftone texture, tape and a drop shadow.
+- **Landing content:** the hero states the ordering rule, the C11 constraint and the complexity facts, followed by three short “one comparator / hand-written / visible” notes. A sample waiting board shows the next five patients.
+- **Run instructions:** README section 5 now gives the exact steps — `python -m http.server 8000`, open `http://localhost:8000/docs/`, then click through to `app.html` — plus fallbacks (`npx serve docs`, Live Server) and the `file://` caveat for `localStorage`.
+- **Accessibility:** removed brand-link `aria-label`s that did not match the visible text (Lighthouse `label-content-name-mismatch`); both pages now report **1.00** for accessibility and best practices.
+
+The heap, comparator and persistence code were not modified.
+
 ---
 
 ## 3. What the AI did vs. what the team did
@@ -156,6 +170,8 @@ These issues were found while compiling and running the scripted tests. They are
 | 10 | The documented “AI dashboard” look read as generic and over-designed. | Design review. | Replaced the whole skin with a printed triage-ledger aesthetic; the heap code and behaviour did not change. |
 | 11 | The page still felt static: an empty inspector, a hidden trace panel and no obvious next action. | Design review after the first re-skin. | Added the next-patient ticket, priority-mix filter, always-visible sift record with replay, shift log, undo and keyboard shortcuts. |
 | 12 | Lighthouse flagged the SVG nodes and array cells for accessible names that did not include their visible text. | Lighthouse accessibility audit. | Rebuilt the labels so they include the level and ID shown on screen; accessibility returned to **1.00**. |
+| 13 | The landing page and the visualizer were one document, so the root URL had no real home. | Feature request. | Split the site into `index.html` (landing) and `app.html` (visualizer), cross-linked from the rail, footer and calls to action. |
+| 14 | Brand links used `aria-label` text that did not contain the visible words, which triggers `label-content-name-mismatch`. | Lighthouse accessibility audit. | Removed the duplicate labels so the visible text names the link; both pages returned to **1.00**. |
 
 ### Verification after the fixes
 
