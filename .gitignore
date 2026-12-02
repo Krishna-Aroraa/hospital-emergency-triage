@@ -1,0 +1,16 @@
+# Build output
+triage
+triage.exe
+triage_c.exe
+*.o
+*.obj
+
+# Runtime data (created by the program)
+triage_data.txt
+selftest_data.txt
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,238 @@
+# AI Usage Log
+
+**Project:** Hospital Emergency Triage System — priority queue (binary min-heap)  
+**Course:** 1BAI303 — Data Structures and Applications · Capstone AAT  
+**Repository:** `hospital-emergency-triage` (GitHub)  
+**Date:** 03 December 2026
+
+---
+
+## 1. Tool and model
+
+| Item | Detail |
+|---|---|
+| AI tool | **OpenCode** (AI coding agent running in the terminal / IDE) |
+| Model | **DeepSeek V4.1 Flash Free** |
+| Mode | Pair-programmer: generated a first draft, then compiled, tested, and revised it with the team |
+| Restrictions followed | **C11** for the graded program; **no STL containers and no `std::priority_queue`** for the core structure; every operation written by hand |
+
+> The AI was used as an assistant. It did not replace the team's understanding: every member must be able to explain every line in the viva.
+
+---
+
+## 2. Key prompts used
+
+These are the main prompts given to the AI, in order. Short follow-up prompts (for example, “fix the column alignment” or “add a duplicate-ID check”) are summarised in section 4.
+
+### Prompt 1 — Understand the brief
+
+> “Start the hospital triage capstone. Follow all the guidelines in the attached `1BAI303 Capstone AAT.pdf`.”
+
+**AI response:** Read the PDF and extracted the requirements:
+
+- application: **hospital emergency triage**;
+- data structure from the syllabus: **priority queue (min-heap)**;
+- C or C++, menu-driven, core operations hand-written;
+- edge cases: empty, full, not found, duplicate, invalid input;
+- deliverables: GitHub repo, `README.md`, `AI_LOG.md`, 6–8 slide PPT, live demo + viva;
+- no STL containers or library collections for the core structure.
+
+### Prompt 2 — Design the data structure
+
+> “Design a menu-driven hospital triage system using a hand-written binary min-heap. Level 1 is the most critical. Same-level patients must be treated FIFO. Include register, treat next, peek, search, update priority, cancel, display, statistics, save and load. Do not use STL containers.”
+
+**AI response:** Proposed:
+
+- `struct Patient` with `id`, `name`, `age`, `triage`, `symptoms`, `arrivalSeq`, `arrivalTime`;
+- `TriageQueue` with a fixed `Patient heap[100]`, `count`, `nextId`, `nextSeq`;
+- comparison order: triage level → arrival sequence → id;
+- `sift_up` / `sift_down` for insert, extract-min, update and cancel;
+- a copied-heap extraction for the ordered display (heapsort);
+- pipe-delimited text file for save/load.
+
+### Prompt 3 — Implement the program
+
+> “Write the complete program with a menu, robust input validation, and comments explaining each heap operation. Keep the core structure free of library collections.”
+
+**AI response:** Produced the first complete implementation with:
+
+- hand-written min-heap operations;
+- menu options 1–11 and 0;
+- input helpers for whole numbers and text;
+- validation for name, age, triage level, symptoms and menu choice;
+- save/load with line-numbered error messages;
+- statistics (counts per level, average wait, longest wait, treated count).
+
+### Prompt 4 — Test the edge cases
+
+> “Compile it and test empty queue, full queue, not-found, duplicate ID, invalid input, FIFO tie-break, update up/down, cancel root/last, save/load, and a malformed file.”
+
+**AI response:** Built with GCC 16.2.0 (`-O2 -Wall -Wextra -pedantic`) and ran ten scripted console tests. All passed after the fixes listed in section 4.
+
+### Prompt 5 — Switch the graded program to C and add a real UI
+
+> “Go with a companion website, but the DSA part must be in C.”
+
+**AI response:**
+
+- Ported the whole program to **C11** in `hospital_triage.c` (structs, `bool`, `snprintf`, no C++ features).
+- Added a built-in `--self-test` mode with 25 assertions over the heap core.
+- Added a `--no-color` mode for terminals without ANSI support.
+- Added menu option **12 — Verify heap invariant**, a **heap array + tree** view, and a **`heapify`** path for loading files in `O(n)`.
+- Built the companion visualizer in `docs/` (`index.html`, `style.css`, `app.js`) with the same comparator, sift functions and FIFO tie-break, plus live comparison/swap counters.
+
+### Prompt 6 — Prepare the deliverables
+
+> “Write the README and the AI usage log, generate console screenshots, and skip the PPT — focus on the UI and the DSA part.”
+
+**AI response:** Produced this `AI_LOG.md`, rewrote `README.md` for C11 and the web visualizer, and regenerated the console screenshots and sample transcript from the real C program. The presentation deck was intentionally not produced.
+
+---
+
+## 3. What the AI did vs. what the team did
+
+| Area | AI assistant | Team |
+|---|---|---|
+| Understanding the brief | Summarised the PDF requirements and mapped them to a priority queue | Read the PDF, confirmed the application and the rules, registered the topic with the instructor |
+| Data-structure design | Proposed the min-heap layout, comparison rule and operation list | Discussed why a heap fits; checked the complexity table; approved the design |
+| Coding (C11) | Drafted `hospital_triage.c` (heap, menu, validation, file I/O) | Compiled it, read every function, traced insert/extract/update/cancel by hand, made the final code their own |
+| Edge cases | Added empty/full/not-found/duplicate/invalid-input handling and a self-test mode | Ran the program, tried additional inputs, verified the messages and heap state |
+| Testing | Ran 25 built-in assertions and 10 scripted end-to-end tests; fixed the issues in section 4 | Re-ran the demo on the lab machine; rehearsed the live demo |
+| Web visualizer | Drafted `docs/index.html`, `style.css`, `app.js` | Reviewed the comparator and sift logic against the C code; tested the UI in a browser |
+| README / AI log | Drafted both documents | Replaced placeholders with names/USNs, verified the sample run, added their own review notes |
+| Viva | Produced the “viva map” (section 12 of the README) | Every member practised explaining each function and each complexity claim |
+
+> **Team action required:** replace the placeholder rows in this table with the specific changes you personally made during your review. Do not claim work you did not do.
+
+---
+
+## 4. Changes and fixes made during review
+
+These issues were found while compiling and running the scripted tests. They are recorded here because the brief asks for “what you changed or fixed yourselves.”
+
+| # | Issue found | How it was found | Fix applied |
+|---:|---|---|---|
+| 1 | The `Priority` column was 24 characters wide, so `Resuscitation (critical)` touched the `Arrived` column. | Visual inspection of the first console run. | Widened the column to 26 characters and the separator line from 95 to 97. |
+| 2 | A saved file could contain two records with the same patient ID. | Edge-case review of the load path. | Added a duplicate-ID check in `load_from_file`; the load is rejected with a line-numbered error and the current queue is untouched. |
+| 3 | The first load test expected a “2 patients waiting” line that the program only prints when the list is displayed. | Test failure (the program was correct; the test was wrong). | Added a `Show waiting list` step after `Treat next` in the test scenario. |
+| 4 | Scripted input is not echoed by the console, so the raw transcript is hard to read. | First scripted run. | Produced a clean, annotated `docs/sample_run.txt` and rendered the real output as screenshots for the README. |
+| 5 | **C port bug:** `register_patient` returned `p->id` after `sift_up`, but `p` still pointed at the old slot and the sift may have moved a different patient there. | The `--self-test` “IDs are 1..5” assertion failed. | Saved the new ID in a local before sifting and returned that local. |
+| 6 | The heap tree started at column 0 while the rest of the UI was indented by two spaces. | Visual inspection of `screenshot_heap.png`. | Passed a two-space prefix to the tree printer. |
+| 7 | The web queue table clipped the row-action buttons on narrow panels. | Browser check at ~900 px. | Switched the table to `table-layout: fixed`, hid the wide priority column below 1240 px, and showed a compact `L1`–`L5` tag inside the patient cell. |
+| 8 | The first demo visit showed an empty page, which made the visualizer look broken. | First browser load. | Seed the demo queue automatically when no saved state exists; `Reset` still gives a clean empty queue. |
+
+### Verification after the fixes
+
+Built-in self-tests (`triage.exe --self-test`):
+
+```text
+[PASS] empty: queue_is_empty
+[PASS] empty: peek returns false
+[PASS] empty: treat returns false
+[PASS] empty: heap valid
+[PASS] insert: size is 5
+[PASS] insert: IDs are 1..5
+[PASS] insert: heap valid
+[PASS] peek: level 1 is next
+[PASS] extract: severity + FIFO order
+[PASS] extract: queue empty
+[PASS] update: finds patient
+[PASS] update: heap valid
+[PASS] update: patient is root
+[PASS] update: rank is 1
+[PASS] cancel: root removed
+[PASS] cancel: size is 2
+[PASS] cancel: heap valid
+[PASS] cancel: missing ID returns false
+[PASS] full: size is 100
+[PASS] full: 101st refused
+[PASS] full: heap valid
+[PASS] save: file written
+[PASS] load: file read
+[PASS] load: heap valid
+[PASS] load: level 1 is next
+
+SELF-TEST: 25 passed, 0 failed.
+```
+
+Scripted console tests:
+
+```text
+[PASS] empty queue
+[PASS] main scenario
+       Dev before Asha: True
+[PASS] load from file
+[PASS] invalid input
+[PASS] full queue
+[PASS] cancel root
+[PASS] IDs continue after load
+[PASS] duplicate ID
+[PASS] malformed file
+
+OVERALL: ALL PASS
+```
+
+Compilation:
+
+```text
+gcc (GCC) 16.2.0
+-std=c11 -O2 -Wall -Wextra -pedantic
+→ 0 errors, 0 warnings
+```
+
+---
+
+## 5. Edge-case test matrix
+
+| # | Scenario | Input / action | Expected result | Actual result |
+|---:|---|---|---|---|
+| 1 | Empty queue | Peek, treat, display, heap, stats, verify | Clear “empty” messages, no crash | Pass |
+| 2 | Main flow | Register 4 patients, display, peek, treat | Most critical first; FIFO within a level | Pass |
+| 3 | Update up | Change a level-3 patient to level 1 | Patient moves to rank 1 | Pass |
+| 4 | Update down | Change that patient to level 5 | Patient moves to the end | Pass |
+| 5 | Search found / not found | ID 1 and ID 999 | Record shown / “No patient found” | Pass |
+| 6 | Cancel not found / found | ID 999 and ID 2 | Error / patient removed, heap valid | Pass |
+| 7 | Cancel root | Remove the level-1 root | Heap repaired by sift-down | Pass |
+| 8 | Full queue | Register 100 patients, then a 101st | “Queue is FULL (100 patients)” | Pass |
+| 9 | Invalid input | `abc`, `99`, empty name, `R2D2`, age 200, level 6, short symptoms | Re-prompt with a helpful message | Pass |
+| 10 | Save / load | Save 3 patients, restart, load | 3 patients restored; IDs continue at 5 | Pass |
+| 11 | Duplicate ID in file | Two records with ID 1 | Load rejected with “duplicate patient ID 1” | Pass |
+| 12 | Malformed file | A non-record line | Load rejected with a line number; queue untouched | Pass |
+| 13 | Heap invariant | Mutate, then menu 12 | `PASS: heap property holds for all n nodes` | Pass |
+| 14 | Web: 101st patient | Add 100, then one more | Refused with a “queue is full” toast | Pass |
+| 15 | Web: update / cancel | Change level, cancel a patient | Order and tree update; invariant still passes | Pass |
+
+---
+
+## 6. Academic-integrity statement
+
+We declare that:
+
+1. The **core data structure** — the binary min-heap, its array, `sift_up`, `sift_down`, `heapify`, insert, extract-min, update and delete — is written by hand in `hospital_triage.c`. No STL container or library collection is used for it.
+2. AI was used as an **assistant** for drafting, documentation and testing, as recorded above. It was not used to bypass understanding.
+3. **Every group member can explain every line** of the submitted program, including the heap operations, the tie-break rule, the complexity of each operation, and the edge-case handling.
+4. The team reviewed the generated code, ran it, and is responsible for the final submission.
+
+### Team sign-off
+
+| Name | USN | Signature | Date |
+|---|---|---|---|
+| Krishna Arora | `[USN]` | | |
+| `[Teammate 2]` | `[USN]` | | |
+| `[Teammate 3]` | `[USN]` | | |
+
+---
+
+## 7. Reproducing the AI-assisted session
+
+1. Read the brief (`1BAI303 Capstone AAT.pdf`).
+2. Ask the AI to design the min-heap triage queue and list the operations.
+3. Ask for the C11 implementation with comments and no library collections.
+4. Compile with `-Wall -Wextra -pedantic`; fix every warning.
+5. Run `triage --self-test` and the edge-case matrix in section 5.
+6. Ask the AI to draft the README, AI log and web visualizer; then **edit them yourself** so they describe your actual work.
+7. Rehearse the live demo and viva.
+
+---
+
+*This log is a living document. Add a row whenever you use an AI tool again, and describe exactly what you changed afterwards.*
