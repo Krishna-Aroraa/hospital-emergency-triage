@@ -8,6 +8,9 @@ A menu-driven C program that decides **which emergency patient is treated next**
 
 A companion **web visualizer** in [`docs/`](docs/index.html) mirrors the same comparator and heap operations so the structure can be demonstrated live in a browser.
 
+**Live visualizer:** https://krishna-aroraa.github.io/hospital-emergency-triage/  
+**Repository:** https://github.com/Krishna-Aroraa/hospital-emergency-triage
+
 ![Web visualizer](docs/screenshot_web.jpg)
 
 ---
@@ -171,6 +174,8 @@ The height of a complete binary tree with `n` nodes is `⌊log₂ n⌋`, and eac
 ## 5. Companion web visualizer
 
 The `docs/` folder contains a static site that mirrors the C heap. It is **not** a replacement for the graded C program; it is a presentation layer for the demo.
+
+**Live site:** https://krishna-aroraa.github.io/hospital-emergency-triage/
 
 What it shows:
 
