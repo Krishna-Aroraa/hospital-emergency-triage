@@ -173,13 +173,13 @@ The height of a complete binary tree with `n` nodes is `⌊log₂ n⌋`, and eac
 
 ## 5. Companion web visualizer
 
-The `docs/` folder contains a static site that mirrors the C heap. It is **not** a replacement for the graded C program; it is a presentation layer for the demo.
+The `docs/` folder contains a static site that mirrors the C heap. It is **not** a replacement for the graded C program; it is a presentation layer for the demo. It is set like a printed emergency-department ledger — warm paper, ink rules, a single clinical red — rather than a dashboard.
 
 **Live site:** https://krishna-aroraa.github.io/hospital-emergency-triage/
 
 What it shows:
 
-- the **waiting room** in priority order, with live waiting times;
+- the **waiting list** in priority order, with live waiting times;
 - the **heap tree** and the underlying **array** side by side;
 - **live comparison/swap counters** after every insert, extract, update or delete;
 - the **heap invariant check** (the same parent/child test as `validate_heap`);

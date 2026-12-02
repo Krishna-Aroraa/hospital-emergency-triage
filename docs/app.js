@@ -375,9 +375,11 @@ function renderTree() {
     svg.setAttribute('height', H);
     svg.innerHTML = `
       <text x="${cw / 2}" y="${H / 2 - 8}" text-anchor="middle"
-            fill="#8aa4b1" font-size="14" font-family="Inter, sans-serif">The heap is empty</text>
+            fill="#3a332a" font-size="16" font-family="'Instrument Serif', Georgia, serif"
+            font-style="italic">The heap is empty</text>
       <text x="${cw / 2}" y="${H / 2 + 16}" text-anchor="middle"
-            fill="#6f8b99" font-size="12" font-family="Inter, sans-serif">Register a patient to grow the tree</text>`;
+            fill="#6f6453" font-size="10" font-family="'IBM Plex Mono', monospace"
+            letter-spacing="1.2">REGISTER A PATIENT TO GROW THE TREE</text>`;
     return;
   }
 

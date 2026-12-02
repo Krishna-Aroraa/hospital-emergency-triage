@@ -87,6 +87,22 @@ These are the main prompts given to the AI, in order. Short follow-up prompts (f
 
 **AI response:** Produced this `AI_LOG.md`, rewrote `README.md` for C11 and the web visualizer, and regenerated the console screenshots and sample transcript from the real C program. The presentation deck was intentionally not produced.
 
+### Prompt 7 — Replace the generic dashboard look
+
+> “The UI is too AI-ey. Choose another aesthetic. You have creative freedom — make it less AI-like.”
+
+**AI response:** Replaced the dark slate-and-teal dashboard with a **printed clinical ledger**:
+
+- warm paper ground and a faint grain, ink-black rules, one clinical red accent;
+- an editorial serif for the masthead, headings and figures, IBM Plex for labels and data;
+- form-like fields (ruled underlines, small-caps labels) instead of rounded cards and glows;
+- a ledger-style waiting list with priority tags and a stamped “next” row;
+- a graph-paper panel for the heap tree and array;
+- a single inverted ink block for the `sift_up` source;
+- no gradients, no shadow glows, no pill buttons, no `//` branding.
+
+The heap logic was untouched; only the presentation layer changed.
+
 ---
 
 ## 3. What the AI did vs. what the team did
@@ -98,7 +114,7 @@ These are the main prompts given to the AI, in order. Short follow-up prompts (f
 | Coding (C11) | Drafted `hospital_triage.c` (heap, menu, validation, file I/O) | Compiled it, read every function, traced insert/extract/update/cancel by hand, made the final code their own |
 | Edge cases | Added empty/full/not-found/duplicate/invalid-input handling and a self-test mode | Ran the program, tried additional inputs, verified the messages and heap state |
 | Testing | Ran 25 built-in assertions and 10 scripted end-to-end tests; fixed the issues in section 4 | Re-ran the demo on the lab machine; rehearsed the live demo |
-| Web visualizer | Drafted `docs/index.html`, `style.css`, `app.js` | Reviewed the comparator and sift logic against the C code; tested the UI in a browser |
+| Web visualizer | Drafted `docs/index.html`, `style.css`, `app.js`; later re-skinned it as a printed ledger | Reviewed the comparator and sift logic against the C code; tested the UI in a browser |
 | README / AI log | Drafted both documents | Replaced placeholders with names/USNs, verified the sample run, added their own review notes |
 | Viva | Produced the “viva map” (section 12 of the README) | Every member practised explaining each function and each complexity claim |
 
@@ -120,6 +136,8 @@ These issues were found while compiling and running the scripted tests. They are
 | 6 | The heap tree started at column 0 while the rest of the UI was indented by two spaces. | Visual inspection of `screenshot_heap.png`. | Passed a two-space prefix to the tree printer. |
 | 7 | The web queue table clipped the row-action buttons on narrow panels. | Browser check at ~900 px. | Switched the table to `table-layout: fixed`, hid the wide priority column below 1240 px, and showed a compact `L1`–`L5` tag inside the patient cell. |
 | 8 | The first demo visit showed an empty page, which made the visualizer look broken. | First browser load. | Seed the demo queue automatically when no saved state exists; `Reset` still gives a clean empty queue. |
+| 9 | Small labels and the amber “warn” text failed WCAG contrast (3.26–4.15:1) on the paper background. | Lighthouse accessibility audit. | Darkened the muted, faint, amber and L2 inks; accessibility rose from 0.96 to **1.00**. |
+| 10 | The documented “AI dashboard” look read as generic and over-designed. | Design review. | Replaced the whole skin with a printed triage-ledger aesthetic; the heap code and behaviour did not change. |
 
 ### Verification after the fixes
 

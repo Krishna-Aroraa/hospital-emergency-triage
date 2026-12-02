@@ -4,40 +4,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Companion visualizer for a hospital emergency triage priority queue implemented as a hand-written binary min-heap in C11.">
-  <title>Hospital Emergency Triage — Min-Heap Visualizer</title>
+  <title>Triage Ledger — Emergency Department Waiting List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="44" height="44">
-            <rect x="2" y="2" width="44" height="44" rx="13" fill="#0e7490"/>
-            <path d="M24 11v26M11 24h26" stroke="#e0f2f1" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="24" cy="24" r="17" fill="none" stroke="#5eead4" stroke-width="1.5" opacity=".55"/>
-          </svg>
+  <div class="sheet">
+    <header class="masthead">
+      <div class="masthead-bar">
+        <span>Emergency Department</span>
+        <span>Form ED-TR / 01</span>
+        <span>1BAI303 · Data Structures &amp; Applications</span>
+      </div>
+
+      <div class="masthead-body">
+        <div class="masthead-title">
+          <p class="kicker">Waiting-list record</p>
+          <h1>Triage Ledger</h1>
+          <p class="standfirst">
+            The sickest patient is seen first; among equals, the one who arrived
+            first. A binary min-heap written by hand in C11 — no library
+            collections, no shortcut.
+          </p>
         </div>
-        <div>
-          <h1>Triage<span>//</span>Heap</h1>
-          <p>Companion visualizer for the C11 priority-queue implementation</p>
+        <div class="masthead-aside">
+          <span class="stamp">C11<br><em>min-heap</em></span>
+          <a class="source-link" href="https://github.com/Krishna-Aroraa/hospital-emergency-triage/blob/main/hospital_triage.c" target="_blank" rel="noreferrer">Source&nbsp;↗</a>
         </div>
       </div>
-      <div class="top-actions">
-        <span class="pill">C11 · no STL</span>
-        <a class="ghost" href="https://github.com/Krishna-Aroraa/hospital-emergency-triage/blob/main/hospital_triage.c" target="_blank" rel="noreferrer">View C source</a>
-      </div>
+
+      <ul class="masthead-notes">
+        <li><span>Level 1</span>Immediate</li>
+        <li><span>Level 5</span>Non-urgent</li>
+        <li><span>Tie-break</span>First come, first served</li>
+        <li><span>Capacity</span>100 patients</li>
+      </ul>
     </header>
 
     <main class="layout">
       <!-- ------------------------------------------------------------ -->
-      <!-- Register                                                     -->
+      <!-- Intake                                                       -->
       <!-- ------------------------------------------------------------ -->
-      <aside class="panel register-panel">
+      <aside class="panel intake-panel">
         <div class="panel-head">
-          <h2>Register patient</h2>
-          <span class="hint">Level 1 = most critical</span>
+          <h2><span class="sec">01</span> Patient intake</h2>
+          <span class="hint">L1 is most critical</span>
         </div>
 
         <form id="register-form" autocomplete="off">
@@ -68,17 +82,14 @@
             <textarea id="symptoms" name="symptoms" rows="2" maxlength="100" placeholder="e.g. Chest pain and shortness of breath" required></textarea>
           </label>
 
-          <button class="primary wide" type="submit">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-            Add to queue
-          </button>
+          <button class="btn-ink wide" type="submit">Add to waiting list</button>
         </form>
 
-        <div class="divider"></div>
+        <div class="rule"></div>
 
         <div class="quick-actions">
-          <button id="demo" type="button" class="ghost">Load demo</button>
-          <button id="reset" type="button" class="danger-ghost">Reset</button>
+          <button id="demo" type="button">Load demo</button>
+          <button id="reset" type="button">Clear list</button>
         </div>
 
         <div class="legend" aria-label="Triage colour legend">
@@ -90,30 +101,26 @@
         </div>
 
         <p class="fineprint">
-          The graded data structure is <strong>C11</strong> in
-          <code>hospital_triage.c</code>. This page mirrors the same comparison
-          and heap operations for demonstration.
+          The graded structure is <code>hospital_triage.c</code>. This page is a
+          browser reading of the same comparator and the same sift operations.
         </p>
       </aside>
 
       <!-- ------------------------------------------------------------ -->
-      <!-- Waiting room                                                 -->
+      <!-- Waiting list                                                 -->
       <!-- ------------------------------------------------------------ -->
       <section class="panel queue-panel">
         <div class="panel-head queue-head">
           <div>
-            <h2>Waiting room</h2>
+            <h2><span class="sec">02</span> Waiting list</h2>
             <span class="hint" id="status-line">0 patients waiting</span>
           </div>
           <div class="queue-tools">
             <label class="search">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               <input id="search" type="search" inputmode="numeric" placeholder="Search ID" aria-label="Search patient by ID">
             </label>
-            <button id="treat" class="primary" type="button">
-              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-              Treat next
-            </button>
+            <button id="treat" class="btn-red" type="button">Treat next</button>
           </div>
         </div>
 
@@ -134,13 +141,13 @@
         </div>
 
         <div id="empty-state" class="empty-state" hidden>
-          <div class="empty-icon" aria-hidden="true">⌁</div>
-          <h3>The waiting room is empty</h3>
-          <p>Register a patient or load the demo data to see the heap in action.</p>
+          <p class="empty-kicker">No entries</p>
+          <h3>The waiting list is empty</h3>
+          <p>Add a patient from the intake form, or load the demo list.</p>
         </div>
 
         <div class="queue-footer">
-          <span><i class="pulse"></i> Live priority order</span>
+          <span class="live"><i></i> Priority order, live</span>
           <span class="mono" id="footer-count">0 / 100</span>
         </div>
       </section>
@@ -150,7 +157,7 @@
       <!-- ------------------------------------------------------------ -->
       <aside class="panel heap-panel">
         <div class="panel-head">
-          <h2>Heap tree</h2>
+          <h2><span class="sec">03</span> Heap structure</h2>
           <span class="hint" id="heap-note">root = next patient</span>
         </div>
 
@@ -190,10 +197,7 @@
         </div>
 
         <div class="verify">
-          <button id="verify" type="button" class="ghost wide">
-            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Verify heap invariant
-          </button>
+          <button id="verify" type="button" class="wide">Verify heap invariant</button>
           <p id="verify-result" class="verify-result" aria-live="polite">Every parent has priority over its children.</p>
         </div>
       </aside>
@@ -205,12 +209,12 @@
     <section class="bottom-grid">
       <div class="panel complexity">
         <div class="panel-head">
-          <h2>Operations &amp; complexity</h2>
+          <h2><span class="sec">04</span> Cost of operations</h2>
           <span class="hint">n = patients waiting</span>
         </div>
         <table class="complexity-table">
           <thead>
-            <tr><th>Operation</th><th>How</th><th>Time</th></tr>
+            <tr><th>Operation</th><th>Method</th><th>Time</th></tr>
           </thead>
           <tbody>
             <tr><td>Register (insert)</td><td>append + sift up</td><td class="mono good">O(log n)</td></tr>
@@ -224,16 +228,16 @@
           </tbody>
         </table>
         <p class="note">
-          The heap is ordered by priority, not by ID, so search/update/cancel
-          scan the array. With <code>n ≤ 100</code> this is fast; an ID index
-          is listed as future work.
+          The heap is ordered by priority, not by ID, so search, update and
+          cancel scan the array. With <code>n ≤ 100</code> that is easily fast
+          enough; an ID index is listed as future work.
         </p>
       </div>
 
-      <div class="panel how">
+      <div class="panel method">
         <div class="panel-head">
-          <h2>How the min-heap works</h2>
-          <span class="hint">complete binary tree in an array</span>
+          <h2><span class="sec">05</span> How the order is kept</h2>
+          <span class="hint">complete tree in an array</span>
         </div>
         <div class="steps">
           <div class="step">
@@ -246,7 +250,7 @@
           </div>
           <div class="step">
             <span class="step-num">3</span>
-            <div><strong>Update / cancel</strong><p>Change or remove in place, then repair the heap with sift up or down.</p></div>
+            <div><strong>Update or cancel</strong><p>Change or remove in place, then repair the heap with a sift up or down.</p></div>
           </div>
           <div class="step">
             <span class="step-num">4</span>
@@ -255,7 +259,7 @@
         </div>
 
         <div class="code-card">
-          <div class="code-head"><span>C11 · heap core</span><span class="mono">sift_up</span></div>
+          <div class="code-head"><span>C11 · heap core</span><span>sift_up</span></div>
 <pre><code><span class="kw">static void</span> <span class="fn">sift_up</span>(TriageQueue *q, <span class="kw">int</span> i) {
   <span class="kw">while</span> (i &gt; 0) {
     <span class="kw">int</span> parent = (i - 1) / 2;
@@ -271,7 +275,7 @@
 
     <footer class="footer">
       <span>1BAI303 · Data Structures and Applications · Capstone AAT</span>
-      <span class="mono">C11 min-heap · companion visualizer</span>
+      <span>C11 min-heap · browser companion</span>
     </footer>
   </div>
 
@@ -281,6 +285,7 @@
   <dialog id="priority-dialog" class="dialog">
     <form id="dialog-form" method="dialog">
       <div class="dialog-head">
+        <p class="kicker">Amend record</p>
         <h2>Update triage priority</h2>
         <p>Change how urgently a waiting patient should be seen.</p>
       </div>
@@ -307,8 +312,8 @@
       </p>
 
       <div class="dialog-actions">
-        <button type="button" id="dialog-cancel" class="ghost">Cancel</button>
-        <button type="submit" class="primary">Save priority</button>
+        <button type="button" id="dialog-cancel">Cancel</button>
+        <button type="submit" class="btn-red">Save priority</button>
       </div>
     </form>
   </dialog>
